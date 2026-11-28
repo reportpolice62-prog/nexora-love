@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Heart, Sun, Moon, SlidersHorizontal, MapPin, Sparkles, ShieldCheck, MessageCircle, Compass, Menu, X, ArrowRight, Check } from "lucide-react";
+import { Heart, Sun, Moon, SlidersHorizontal, MapPin, Sparkles, ShieldCheck, Compass, Menu, X, ArrowRight, Check } from "lucide-react";
 
 type Person = { name:string; age:number; country:string; distance:string; bio:string; image:string; tags:string[] };
 const people:Person[] = [
