@@ -1,0 +1,41 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Public member profile fields only. Never store private account details here.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() >= 2
+        && request.resource.data.displayName.size() <= 40
+        && request.resource.data.age is int
+        && request.resource.data.age >= 18
+        && request.resource.data.age <= 100
+        && request.resource.data.country is string
+        && request.resource.data.country.size() <= 80
+        && request.resource.data.keys().hasOnly([
+          'uid', 'displayName', 'age', 'country', 'bio', 'photoURL',
+          'createdAt', 'updatedAt'
+        ]);
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid
+        && request.resource.data.age is int
+        && request.resource.data.age >= 18
+        && request.resource.data.age <= 100
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'displayName', 'age', 'country', 'bio', 'photoURL', 'updatedAt'
+        ]);
+      allow delete: if isOwner(uid);
+    }
+
+    // Likes, matches, chats and reports are denied until their validated
+    // membership-based rules are implemented in a later release.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
