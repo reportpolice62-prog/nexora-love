@@ -42,7 +42,7 @@ service cloud.firestore {
       allow delete: if isOwner(uid);
 
       match /likes/{targetUid} {
-        allow read: if isOwner(uid);
+        allow read: if isOwner(uid) || (signedIn() && targetUid == request.auth.uid);
         allow create: if isOwner(uid)
           && request.resource.data.from == uid
           && request.resource.data.to == targetUid
