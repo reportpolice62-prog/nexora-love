@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from "firebase/auth";
-import { collection, deleteDoc, doc, getDoc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, type Timestamp } from "firebase/firestore";
+import { collection, doc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, type Timestamp } from "firebase/firestore";
 import { auth, db } from "./lib/firebase";
-import { Heart, Sun, Moon, SlidersHorizontal, MapPin, Sparkles, ShieldCheck, Compass, Menu, X, ArrowRight, LogOut, UserCircle, MessageCircle, Send, Pencil, Flag, Ban, Search, Check, ImagePlus } from "lucide-react";
+import { Heart, Sun, Moon, SlidersHorizontal, MapPin, Sparkles, ShieldCheck, Compass, Menu, X, ArrowRight, LogOut, UserCircle, MessageCircle, Send, Pencil, Flag, Ban, Search, Check } from "lucide-react";
 
 type Profile={uid:string;displayName:string;age:number;country:string;bio?:string;photoURL?:string;interests?:string[]};
 type Match={id:string;users:string[];createdAt?:Timestamp};
@@ -29,7 +29,8 @@ export default function App(){
   const stopMe=onSnapshot(doc(db,"users",user.uid),s=>{if(s.exists()){const p=s.data() as Profile;setMyProfile(p);setEditName(p.displayName||"");setEditAge(String(p.age||18));setEditCountry(p.country||"");setEditBio(p.bio||"");setEditPhoto(p.photoURL||"");setEditInterests((p.interests||[]).join(", "))}},e=>setError(e.message));
   const stopLikes=onSnapshot(collection(db,"users",user.uid,"likes"),s=>setLikes(s.docs.map(d=>d.id)),e=>setError(e.message));
   const stopMatches=onSnapshot(query(collection(db,"matches"),where("users","array-contains",user.uid)),s=>setMatches(s.docs.map(d=>({id:d.id,...d.data()} as Match))),e=>setError(e.message));
-  return()=>{stopUsers();stopMe();stopLikes();stopMatches()};
+  const stopBlocks=onSnapshot(collection(db,"users",user.uid,"blocks"),s=>setBlocked(s.docs.map(d=>d.id)),e=>setError(e.message));
+  return()=>{stopUsers();stopMe();stopLikes();stopMatches();stopBlocks()};
  },[user]);
  useEffect(()=>{
   if(!db||!selectedChat||!user){setMessages([]);return}
@@ -46,7 +47,7 @@ export default function App(){
  const sendMessage=async(e:FormEvent)=>{e.preventDefault();if(!user||!db||!selectedChat||!messageText.trim())return;const text=messageText.trim().slice(0,2000);setMessageText("");try{await setDoc(doc(collection(db,"chats",selectedChat,"messages")),{senderId:user.uid,text,createdAt:serverTimestamp()});await setDoc(doc(db,"chats",selectedChat),{updatedAt:serverTimestamp()},{merge:true})}catch{setError("Message could not be sent. You may not have an active mutual match.")}};
  const report=async(target:Profile)=>{if(!user||!db){openAuth("login");return}const reason=window.prompt("Briefly tell us why you're reporting this profile:");if(!reason?.trim())return;try{await setDoc(doc(collection(db,"reports")),{reporterId:user.uid,targetId:target.uid,reason:reason.trim().slice(0,500),createdAt:serverTimestamp(),status:"open"});setNotice("Report submitted. Thank you for helping keep the community safe.")}catch{setError("Report could not be submitted.")}};
  const block=async(target:Profile)=>{if(!user||!db)return;if(!window.confirm("Block this member? They will no longer appear in your discovery list."))return;try{await setDoc(doc(db,"users",user.uid,"blocks",target.uid),{targetId:target.uid,createdAt:serverTimestamp()});setNotice("Member blocked.")}catch{setError("Could not block this member.")}};
- const blockedIds=useMemo(()=>new Set<string>(),[]);
+ const blockedIds=useMemo(()=>new Set(blocked),[blocked]);
  const shown=useMemo(()=>{const list=user?profiles:sample;return list.filter(p=>p.uid!==user?.uid&&(!search||p.displayName.toLowerCase().includes(search.toLowerCase())||p.bio?.toLowerCase().includes(search.toLowerCase()))&&(!countryFilter||p.country.toLowerCase().includes(countryFilter.toLowerCase()))).filter(p=>!blockedIds.has(p.uid))},[user,profiles,search,countryFilter,blockedIds]);
  const matchProfiles=matches.map(m=>profiles.find(p=>p.uid===m.users.find(id=>id!==user?.uid))).filter((p):p is Profile=>Boolean(p));
  const activeMatch=matches.find(m=>m.id===selectedChat);
