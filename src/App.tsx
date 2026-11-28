@@ -37,7 +37,7 @@ export default function App(){
   return()=>{stopUsers();stopMe();stopLikes();stopMatches();stopBlocks()};
  },[user]);
  useEffect(()=>{if(!user||!db||!isOwnerEmail)return;let cancelled=false;(async()=>{try{await reload(user);await getIdToken(user,true);setEmailVerified(Boolean(user.emailVerified));if(cancelled||!user.emailVerified)return;await setDoc(doc(getDb(),"users",user.uid),{verified:true,updatedAt:serverTimestamp()},{merge:true})}catch{console.warn("Owner verification sync pending")}})();return()=>{cancelled=true}},[user,isOwnerEmail]);
- useEffect(()=>{if(!db||!isOwnerVerified){setReports([]);return}return onSnapshot(query(collection(getDb(),"reports"),orderBy("createdAt","desc")),s=>setReports(s.docs.map(d=>({id:d.id,...d.data()} as ReportItem))),e=>setError("Moderation reports could not be loaded."))},[user,isOwnerVerified]);
+ useEffect(()=>{if(!db||!isOwnerVerified){setReports([]);return}return onSnapshot(query(collection(getDb(),"reports"),orderBy("createdAt","desc")),s=>setReports(s.docs.map(d=>({id:d.id,...d.data()} as ReportItem))),()=>setError("Moderation reports could not be loaded."))},[user,isOwnerVerified]);
  useEffect(()=>{
   if(!db||!selectedChat||!user){setMessages([]);return}
   return onSnapshot(query(collection(getDb(),"chats",selectedChat,"messages"),orderBy("createdAt","asc")),s=>setMessages(s.docs.map(d=>({id:d.id,...d.data()} as ChatMessage))),e=>setError(e.message));
