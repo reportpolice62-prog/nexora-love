@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail, signInWithEmailAndPassword, signOut, updateProfile, type User } from "firebase/auth";
 import { collection, doc, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, where, type Timestamp } from "firebase/firestore";
 import { auth, db } from "./lib/firebase";
-import { Heart, Sun, Moon, SlidersHorizontal, MapPin, Sparkles, ShieldCheck, Compass, Menu, X, ArrowRight, LogOut, UserCircle, MessageCircle, Send, Pencil, Flag, Ban, Search, Check } from "lucide-react";
+import { Heart, Sun, Moon, MapPin, Sparkles, ShieldCheck, Compass, Menu, X, ArrowRight, LogOut, UserCircle, MessageCircle, Send, Pencil, Flag, Ban, Search, Check } from "lucide-react";
 
 type Profile={uid:string;displayName:string;age:number;country:string;bio?:string;photoURL?:string;interests?:string[]};
 type Match={id:string;users:string[];createdAt?:Timestamp};
