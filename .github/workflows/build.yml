@@ -16,12 +16,10 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22.15.0
       - name: Install dependencies
         run: npm install
       - name: Dependency security audit
-        run: |
-          npm audit --json > npm-audit.json || true
-          node -e "const a=require('./npm-audit.json'); console.log(JSON.stringify(a.vulnerabilities || {}, null, 2))"
+        run: npm audit --audit-level=high
       - name: Build website
         run: npm run build
