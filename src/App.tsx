@@ -17,7 +17,7 @@ const sample:Profile[]=[
 ];
 export default function App(){
  const [dark,setDark]=useState(false),[active,setActive]=useState("Discover"),[mobile,setMobile]=useState(false),[showAuth,setShowAuth]=useState(false),[authMode,setAuthMode]=useState<AuthMode>("register");
- const [user,setUser]=useState<User|null>(null),[profiles,setProfiles]=useState<Profile[]>([]),[myProfile,setMyProfile]=useState<Profile|null>(null),[likes,setLikes]=useState<string[]>([]),[matches,setMatches]=useState<Match[]>([]),[selectedChat,setSelectedChat]=useState<string|null>(null),[messages,setMessages]=useState<ChatMessage[]>([]);
+ const [user,setUser]=useState<User|null>(null),[profiles,setProfiles]=useState<Profile[]>([]),[myProfile,setMyProfile]=useState<Profile|null>(null),[likes,setLikes]=useState<string[]>([]),[matches,setMatches]=useState<Match[]>([]),[selectedChat,setSelectedChat]=useState<string|null>(null),[messages,setMessages]=useState<ChatMessage[]>([]),[blocked,setBlocked]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState(""),[search,setSearch]=useState(""),[countryFilter,setCountryFilter]=useState("");
  const [name,setName]=useState(""),[age,setAge]=useState(""),[country,setCountry]=useState(""),[email,setEmail]=useState(""),[password,setPassword]=useState("");
  const [editOpen,setEditOpen]=useState(false),[editName,setEditName]=useState(""),[editAge,setEditAge]=useState(""),[editCountry,setEditCountry]=useState(""),[editBio,setEditBio]=useState(""),[editPhoto,setEditPhoto]=useState(""),[editInterests,setEditInterests]=useState("");
