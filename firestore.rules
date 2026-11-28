@@ -3,6 +3,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+    function isOwnerAdmin() { return signedIn() && request.auth.token.email == "estalistan@gmail.com" && request.auth.token.email_verified == true; }
     function hasUser(uid) { return exists(/databases/$(database)/documents/users/$(uid)); }
     function validProfileData() {
       return request.resource.data.displayName is string
@@ -17,7 +18,9 @@ service cloud.firestore {
         && request.resource.data.bio is string
         && request.resource.data.bio.size() <= 300
         && request.resource.data.photoURL is string
-        && request.resource.data.photoURL.size() <= 2048
+        && request.resource.data.photoURL.size() <= 260000
+        && (!('photoHash' in request.resource.data.keys()) || (request.resource.data.photoHash is string && request.resource.data.photoHash.size() <= 64))
+        && (!('verified' in request.resource.data.keys()) || (isOwnerAdmin() && request.resource.data.verified == true))
         && request.resource.data.interests is list
         && request.resource.data.interests.size() <= 10;
     }
@@ -39,7 +42,7 @@ service cloud.firestore {
         && validProfileData()
         && request.resource.data.keys().hasOnly([
           'uid', 'displayName', 'age', 'country', 'bio', 'photoURL',
-          'interests', 'createdAt', 'updatedAt'
+          'interests', 'createdAt', 'updatedAt', 'photoHash', 'verified'
         ])
         && request.resource.data.keys().hasAll([
           'uid', 'displayName', 'age', 'country', 'bio', 'photoURL',
@@ -49,8 +52,9 @@ service cloud.firestore {
         && request.resource.data.uid == resource.data.uid
         && validProfileData()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
-          'displayName', 'age', 'country', 'bio', 'photoURL', 'interests', 'updatedAt'
-        ]);
+          'displayName', 'age', 'country', 'bio', 'photoURL', 'photoHash', 'interests', 'updatedAt', 'verified'
+        ])
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['verified']) || (isOwnerAdmin() && request.resource.data.verified == true));
       allow delete: if isOwner(uid);
 
       match /likes/{targetUid} {
@@ -142,8 +146,16 @@ service cloud.firestore {
         && request.resource.data.reason is string
         && request.resource.data.reason.size() > 0
         && request.resource.data.reason.size() <= 500
+        && hasUser(request.resource.data.targetId)
         && request.resource.data.status == 'open';
-      allow read, update, delete: if false;
+      allow read: if isOwnerAdmin();
+      allow update: if isOwnerAdmin()
+        && request.resource.data.reporterId == resource.data.reporterId
+        && request.resource.data.targetId == resource.data.targetId
+        && request.resource.data.reason == resource.data.reason
+        && request.resource.data.status in ['reviewed', 'dismissed']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reviewedAt', 'reviewedBy']);
+      allow delete: if false;
     }
   }
 }
